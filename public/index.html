@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Log Catalog · bs-food</title>
+<style>
+  :root{
+    --bg:#14161b; --panel:#1b1f26; --panel2:#20252e; --line:#2b313b;
+    --text:#d8dce3; --dim:#8a919d; --act:#6ea8e8; --act-ink:#0e1116;
+    --fatal:#ff7a85; --error:#f0655c; --warn:#dfa62e; --other:#9aa4b2;
+    --mono:ui-monospace,"SF Mono","Cascadia Code","JetBrains Mono",Consolas,monospace;
+    --sans:system-ui,-apple-system,"Segoe UI",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 var(--sans)}
+  ::selection{background:#31517a;color:#fff}
+  a{color:var(--act)}
+  .wrap{max-width:1100px;margin:0 auto;padding:20px 20px 80px}
+
+  header{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+  h1{font:600 17px var(--mono);letter-spacing:.02em;margin:0}
+  h1 .tick{color:var(--act)}
+  #dbstats{font:12px var(--mono);color:var(--dim)}
+
+  .label{display:block;font:600 10.5px var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--dim);margin:0 0 5px}
+
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px}
+  .controls{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end}
+  .field{display:flex;flex-direction:column}
+  input[type=text],input[type=datetime-local]{
+    background:var(--bg);border:1px solid var(--line);border-radius:6px;color:var(--text);
+    font:13px var(--mono);padding:7px 9px;min-width:0}
+  input:focus-visible,button:focus-visible,.chip:focus-visible{outline:2px solid var(--act);outline-offset:1px}
+  input[type=datetime-local]{color-scheme:dark}
+
+  .presets{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{background:var(--panel2);border:1px solid var(--line);border-radius:99px;color:var(--dim);
+    font:12px var(--mono);padding:4px 11px;cursor:pointer}
+  .chip[aria-pressed=true]{background:var(--act);border-color:var(--act);color:var(--act-ink);font-weight:600}
+  .chip:hover{border-color:var(--dim)}
+
+  button.primary{background:var(--act);border:1px solid var(--act);color:var(--act-ink);
+    font:600 13.5px var(--sans);padding:9px 20px;border-radius:6px;cursor:pointer}
+  button.primary:hover{filter:brightness(1.08)}
+  button.primary[disabled]{opacity:.55;cursor:progress}
+  button.ghost{background:none;border:none;color:var(--dim);font:12px var(--sans);cursor:pointer;padding:4px 6px}
+  button.ghost:hover{color:var(--text)}
+
+  #status{margin-top:11px;font:12.5px var(--mono);color:var(--dim);min-height:18px;white-space:pre-wrap;overflow-wrap:anywhere}
+  #status.err{color:var(--error)}
+  #status.ok{color:#79c07a}
+
+  .toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:22px 0 10px}
+  #summary{font:12.5px var(--mono);color:var(--dim);margin-right:auto}
+  #search{width:250px}
+  .sort{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+  .sort button{background:var(--panel);border:none;color:var(--dim);font:12px var(--sans);padding:6px 12px;cursor:pointer}
+  .sort button[aria-pressed=true]{background:var(--panel2);color:var(--text);font-weight:600}
+
+  .row{border:1px solid var(--line);border-radius:8px;background:var(--panel);margin-bottom:8px;overflow:hidden}
+  .rowhead{display:grid;grid-template-columns:4px 86px 74px 1fr 150px;gap:0 14px;align-items:center;
+    width:100%;text-align:left;background:none;border:none;color:inherit;cursor:pointer;padding:0 14px 0 0;font:inherit}
+  .rowhead:hover{background:var(--panel2)}
+  .rail{align-self:stretch;background:var(--other)}
+  .count{font:600 19px/1 var(--mono);text-align:right;padding:13px 0;font-variant-numeric:tabular-nums}
+  .sev{font:600 10.5px var(--mono);letter-spacing:.06em;text-transform:uppercase}
+  .tpl{font:12.5px/1.55 var(--mono);overflow-wrap:anywhere;padding:12px 0;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .tpl .ph{display:inline-block;background:#2a3342;color:#9db8dc;border-radius:4px;padding:0 5px;font-size:11px;
+    vertical-align:baseline;line-height:1.5}
+  .meta{font:11.5px var(--mono);color:var(--dim);text-align:right;line-height:1.6}
+  .sev.FATAL{color:var(--fatal)} .rail.FATAL{background:var(--fatal)}
+  .sev.ERROR{color:var(--error)} .rail.ERROR{background:var(--error)}
+  .sev.WARN,.sev.WARNING{color:var(--warn)} .rail.WARN,.rail.WARNING{background:var(--warn)}
+
+  .detail{border-top:1px solid var(--line);background:var(--bg);padding:12px 16px}
+  .detail .dhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;
+    font:11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+  .sample{border-left:2px solid var(--line);padding:6px 0 6px 12px;margin-bottom:10px}
+  .sample time{font:11px var(--mono);color:var(--dim)}
+  .sample pre{margin:4px 0 0;font:12px/1.55 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;
+    max-height:260px;overflow:auto;color:var(--text)}
+  .sample details{margin-top:4px}
+  .sample summary{font:11px var(--sans);color:var(--dim);cursor:pointer}
+  .sample .attrs{font:11px/1.6 var(--mono);color:var(--dim);margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+
+  #empty{color:var(--dim);text-align:center;padding:46px 20px;font:13px var(--sans)}
+  .spin{display:inline-block;width:11px;height:11px;border:2px solid var(--dim);border-top-color:transparent;
+    border-radius:50%;animation:spin .8s linear infinite;vertical-align:-1px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){.spin{animation:none;border-top-color:var(--dim)}}
+  @media (max-width:760px){
+    .rowhead{grid-template-columns:4px 60px 1fr;grid-auto-rows:auto}
+    .sev{grid-column:3}.tpl{grid-column:2/4;padding-top:0}.meta{display:none}
+    #search{width:100%}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1><span class="tick">▌</span>log catalog · signoz</h1>
+    <div id="dbstats">—</div>
+  </header>
+
+  <section class="panel" aria-label="Query">
+    <div class="controls">
+      <div class="field" style="flex:1 1 100%">
+        <span class="label">Intervallo</span>
+        <div class="presets" id="presets">
+          <button class="chip" data-min="15">15 min</button>
+          <button class="chip" data-min="60">1 ora</button>
+          <button class="chip" data-min="360">6 ore</button>
+          <button class="chip" data-min="1440" aria-pressed="true">24 ore</button>
+          <button class="chip" data-min="10080">7 giorni</button>
+        </div>
+      </div>
+      <div class="field">
+        <label class="label" for="from">Da</label>
+        <input type="datetime-local" id="from">
+      </div>
+      <div class="field">
+        <label class="label" for="to">A</label>
+        <input type="datetime-local" id="to">
+      </div>
+      <div class="field" style="flex:1;min-width:170px">
+        <label class="label" for="services">Servizi</label>
+        <input type="text" id="services" value="bs-food" spellcheck="false">
+      </div>
+      <div class="field" style="flex:1;min-width:170px">
+        <label class="label" for="exclude">Escludi severità</label>
+        <input type="text" id="exclude" value="INFO, DEBUG, ''" spellcheck="false">
+      </div>
+      <button class="primary" id="fetchBtn">Scarica da SigNoz</button>
+    </div>
+    <div id="status" role="status"></div>
+  </section>
+
+  <div class="toolbar">
+    <div id="summary">—</div>
+    <input type="text" id="search" placeholder="Cerca nei template…" spellcheck="false">
+    <div class="sort" role="group" aria-label="Ordinamento">
+      <button id="sortCount" aria-pressed="true">Per occorrenze</button>
+      <button id="sortRecent" aria-pressed="false">Più recenti</button>
+    </div>
+  </div>
+
+  <div id="list" aria-live="polite"></div>
+  <div id="empty" hidden>Nessun cluster in questo intervallo.<br>Scarica i log da SigNoz per popolare il catalogo.</div>
+
+</div>
+
+<script>
+'use strict';
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+// ‹placeholder› → chip (la firma del tool: si vede cosa è stato mascherato)
+const renderTemplate = (t) => esc(t).replace(/‹([^›]{1,10})›/g, '<span class="ph">‹$1›</span>');
+
+const fmtDate = (ms) => new Date(ms).toLocaleString('it-IT', {day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+function relTime(ms){
+  const d = Date.now() - ms;
+  if (d < 90e3) return 'ora';
+  if (d < 3600e3) return Math.round(d/60e3) + ' min fa';
+  if (d < 86400e3) return Math.round(d/3600e3) + ' h fa';
+  return Math.round(d/86400e3) + ' g fa';
+}
+const toLocalInput = (ms) => {
+  const d = new Date(ms - new Date(ms).getTimezoneOffset()*60e3);
+  return d.toISOString().slice(0,16);
+};
+
+const state = { sort:'count', q:'', expanded:new Set(), timer:null };
+
+function range(){
+  return { start: new Date($('from').value).getTime(), end: new Date($('to').value).getTime() };
+}
+function setPreset(minutes){
+  const end = Date.now();
+  $('to').value = toLocalInput(end);
+  $('from').value = toLocalInput(end - minutes*60e3);
+}
+function parseList(value){
+  return value.split(',').map(s => s.trim().replace(/^'|'$/g,''));
+}
+
+// ---------- meta ----------
+async function loadMeta(){
+  try{
+    const m = await (await fetch('/api/meta')).json();
+    const st = m.stats || {};
+    $('dbstats').textContent = `${st.clusters||0} cluster · ${st.logs||0} log a catalogo`;
+    if (m.defaults){
+      if (!$('services').dataset.touched) $('services').value = m.defaults.services.join(', ');
+      if (!$('exclude').dataset.touched)
+        $('exclude').value = m.defaults.excludeSeverities.map(s => s === '' ? "''" : s).join(', ');
+    }
+  }catch{ /* server giù: lo segnala la lista */ }
+}
+
+// ---------- clusters ----------
+async function loadClusters(){
+  const { start, end } = range();
+  if (!Number.isFinite(start) || !Number.isFinite(end)) return;
+  const params = new URLSearchParams({ start, end, sort: state.sort });
+  if (state.q) params.set('q', state.q);
+  let data;
+  try{
+    const res = await fetch('/api/clusters?' + params);
+    data = await res.json();
+    if (!res.ok) throw new Error(data.error || res.status);
+  }catch(err){
+    $('summary').textContent = 'Errore nel caricamento: ' + err.message;
+    return;
+  }
+  const clusters = data.clusters || [];
+  const tot = clusters.reduce((a,c) => a + c.inRange, 0);
+  $('summary').textContent = `${clusters.length} cluster · ${tot} occorrenze nell'intervallo`;
+  $('empty').hidden = clusters.length > 0;
+
+  $('list').innerHTML = clusters.map(c => `
+    <div class="row" data-id="${c.id}">
+      <button class="rowhead" aria-expanded="${state.expanded.has(c.id)}">
+        <span class="rail ${esc(c.severity)}"></span>
+        <span class="count">${c.inRange}</span>
+        <span class="sev ${esc(c.severity)}">${esc(c.severity || '—')}</span>
+        <span class="tpl">${renderTemplate(c.template)}</span>
+        <span class="meta">ultimo: ${relTime(c.lastInRange)}<br>totale storico: ${c.total}</span>
+      </button>
+      <div class="detail" hidden></div>
+    </div>`).join('');
+
+  for (const id of [...state.expanded]){
+    const row = $('list').querySelector(`.row[data-id="${id}"]`);
+    if (row) openDetail(row, id); else state.expanded.delete(id);
+  }
+}
+
+async function openDetail(row, id){
+  const box = row.querySelector('.detail');
+  box.hidden = false;
+  row.querySelector('.rowhead').setAttribute('aria-expanded','true');
+  box.innerHTML = '<span class="spin"></span>';
+  const { start, end } = range();
+  const d = await (await fetch(`/api/clusters/${id}?start=${start}&end=${end}&limit=15`)).json();
+  const samples = d.samples || [];
+  box.innerHTML = `
+    <div class="dhead">
+      <span>${samples.length} log di esempio (più recenti)</span>
+      <button class="ghost" data-del="${id}">Elimina cluster</button>
+    </div>` +
+    samples.map(s => `
+      <div class="sample">
+        <time>${fmtDate(s.ts)}</time>
+        <pre>${esc(s.body)}</pre>
+        ${s.attributes && Object.keys(s.attributes).length ? `
+          <details><summary>attributi</summary>
+            <div class="attrs">${esc(JSON.stringify(s.attributes, null, 2))}</div>
+          </details>` : ''}
+      </div>`).join('');
+}
+
+$('list').addEventListener('click', async (e) => {
+  const del = e.target.closest('[data-del]');
+  if (del){
+    if (!confirm('Eliminare il cluster e tutti i suoi log dal catalogo?')) return;
+    await fetch('/api/clusters/' + del.dataset.del, { method:'DELETE' });
+    state.expanded.delete(Number(del.dataset.del));
+    loadClusters(); loadMeta();
+    return;
+  }
+  const head = e.target.closest('.rowhead');
+  if (!head) return;
+  const row = head.closest('.row');
+  const id = Number(row.dataset.id);
+  if (state.expanded.has(id)){
+    state.expanded.delete(id);
+    row.querySelector('.detail').hidden = true;
+    head.setAttribute('aria-expanded','false');
+  } else {
+    state.expanded.add(id);
+    openDetail(row, id);
+  }
+});
+
+// ---------- fetch da SigNoz ----------
+$('fetchBtn').addEventListener('click', async () => {
+  const { start, end } = range();
+  const btn = $('fetchBtn'), status = $('status');
+  btn.disabled = true;
+  status.className = '';
+  status.innerHTML = '<span class="spin"></span> Scarico i log da SigNoz…';
+  try{
+    const res = await fetch('/api/fetch', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        start, end,
+        services: parseList($('services').value).filter(Boolean),
+        excludeSeverities: parseList($('exclude').value),
+      }),
+    });
+    const j = await res.json();
+    if (!res.ok) throw new Error(j.error || ('HTTP ' + res.status));
+    status.className = 'ok';
+    status.textContent =
+      `${j.fetched} log scaricati (API ${j.apiVersion}, ${(j.durationMs/1000).toFixed(1)}s) · ` +
+      `${j.inserted} nuovi · ${j.duplicates} già a catalogo · ${j.clustersTouched} cluster aggiornati` +
+      (j.truncated ? ' · ATTENZIONE: limite raggiunto, intervallo incompleto' : '');
+  }catch(err){
+    status.className = 'err';
+    status.textContent = 'Errore: ' + err.message;
+  }
+  btn.disabled = false;
+  loadClusters();
+  loadMeta();
+});
+
+// ---------- controls ----------
+$('presets').addEventListener('click', (e) => {
+  const chip = e.target.closest('.chip');
+  if (!chip) return;
+  for (const c of $('presets').children) c.setAttribute('aria-pressed', c === chip);
+  setPreset(Number(chip.dataset.min));
+  loadClusters();
+});
+for (const id of ['from','to']) $(id).addEventListener('change', () => {
+  for (const c of $('presets').children) c.setAttribute('aria-pressed','false');
+  loadClusters();
+});
+for (const id of ['services','exclude']) $(id).addEventListener('input', (e) => e.target.dataset.touched = '1');
+
+$('search').addEventListener('input', (e) => {
+  clearTimeout(state.timer);
+  state.timer = setTimeout(() => { state.q = e.target.value.trim(); loadClusters(); }, 250);
+});
+$('sortCount').addEventListener('click', () => setSort('count'));
+$('sortRecent').addEventListener('click', () => setSort('recent'));
+function setSort(s){
+  state.sort = s;
+  $('sortCount').setAttribute('aria-pressed', s === 'count');
+  $('sortRecent').setAttribute('aria-pressed', s === 'recent');
+  loadClusters();
+}
+
+// ---------- init ----------
+setPreset(1440);
+loadMeta().then(loadClusters);
+</script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "name": "signoz-log-catalog",
+  "version": "1.0.0",
+  "description": "Fetch, cluster e catalogazione dei log da SigNoz (BE Node + FE minimale)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "fetch": "node scripts/fetch-cli.js",
+    "mock": "node test/mock-signoz.js",
+    "test": "node test/clustering.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.10.0",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2"
+  },
+  "license": "MIT"
+}
