@@ -1,0 +1,21 @@
+# Everything the image builds from is copied explicitly in the Dockerfile;
+# keeping the context small also keeps secrets and local state out of it.
+.git
+.github
+node_modules
+dist
+data
+docs
+test
+scripts
+.env
+.env.*
+!.env.example
+*.log
+.claude
+*.iml
+Dockerfile
+.dockerignore
+docker-compose.yml
+deploy
+README.md

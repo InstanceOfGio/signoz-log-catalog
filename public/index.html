@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="it">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Log Catalog · bs-food</title>
+<title>Log Catalog · SigNoz</title>
 <style>
   :root{
     --bg:#14161b; --panel:#1b1f26; --panel2:#20252e; --line:#2b313b;
@@ -28,17 +28,22 @@
   .panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px}
   .controls{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end}
   .field{display:flex;flex-direction:column}
-  input[type=text],input[type=datetime-local]{
+  input[type=text],input[type=datetime-local],select{
     background:var(--bg);border:1px solid var(--line);border-radius:6px;color:var(--text);
     font:13px var(--mono);padding:7px 9px;min-width:0}
-  input:focus-visible,button:focus-visible,.chip:focus-visible{outline:2px solid var(--act);outline-offset:1px}
+  input:focus-visible,button:focus-visible,select:focus-visible,.chip:focus-visible,.rowhead:focus-visible{outline:2px solid var(--act);outline-offset:1px}
   input[type=datetime-local]{color-scheme:dark}
+  select{color-scheme:dark;cursor:pointer}
+  .sevchecks{display:flex;flex-wrap:wrap;gap:6px 12px;margin:0 0 6px}
+  .sevchecks label{display:inline-flex;align-items:center;gap:4px;font:11.5px var(--mono);color:var(--dim);cursor:pointer;user-select:none}
+  .sevchecks input{accent-color:var(--act);cursor:pointer;margin:0}
 
   .presets{display:flex;gap:6px;flex-wrap:wrap}
   .chip{background:var(--panel2);border:1px solid var(--line);border-radius:99px;color:var(--dim);
     font:12px var(--mono);padding:4px 11px;cursor:pointer}
   .chip[aria-pressed=true]{background:var(--act);border-color:var(--act);color:var(--act-ink);font-weight:600}
   .chip:hover{border-color:var(--dim)}
+  .hint{font:11px var(--mono);color:var(--dim)}
 
   button.primary{background:var(--act);border:1px solid var(--act);color:var(--act-ink);
     font:600 13.5px var(--sans);padding:9px 20px;border-radius:6px;cursor:pointer}
@@ -53,7 +58,8 @@
 
   .toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:22px 0 10px}
   #summary{font:12.5px var(--mono);color:var(--dim);margin-right:auto}
-  #search{width:250px}
+  .toolbar select{font:12px var(--sans);padding:6px 9px}
+  #search{width:220px}
   .sort{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
   .sort button{background:var(--panel);border:none;color:var(--dim);font:12px var(--sans);padding:6px 12px;cursor:pointer}
   .sort button[aria-pressed=true]{background:var(--panel2);color:var(--text);font-weight:600}
@@ -70,6 +76,11 @@
   .tpl .ph{display:inline-block;background:#2a3342;color:#9db8dc;border-radius:4px;padding:0 5px;font-size:11px;
     vertical-align:baseline;line-height:1.5}
   .meta{font:11.5px var(--mono);color:var(--dim);text-align:right;line-height:1.6}
+  .envtag{display:inline-block;background:#2a3342;color:#9db8dc;border-radius:4px;padding:1px 6px;
+    font:600 10px var(--mono);letter-spacing:.04em;margin-right:6px;vertical-align:1px}
+  .trace{display:inline-block;font:11px var(--mono);color:var(--act);text-decoration:none;
+    border:1px solid var(--line);border-radius:5px;padding:1px 6px}
+  .trace:hover{border-color:var(--act);background:var(--panel2)}
   .sev.FATAL{color:var(--fatal)} .rail.FATAL{background:var(--fatal)}
   .sev.ERROR{color:var(--error)} .rail.ERROR{background:var(--error)}
   .sev.WARN,.sev.WARNING{color:var(--warn)} .rail.WARN,.rail.WARNING{background:var(--warn)}
@@ -77,7 +88,9 @@
   .detail{border-top:1px solid var(--line);background:var(--bg);padding:12px 16px}
   .detail .dhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;
     font:11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+  .dhead .actions{display:flex;gap:10px;align-items:center}
   .sample{border-left:2px solid var(--line);padding:6px 0 6px 12px;margin-bottom:10px}
+  .sample .srow{display:flex;justify-content:space-between;align-items:center;gap:8px}
   .sample time{font:11px var(--mono);color:var(--dim)}
   .sample pre{margin:4px 0 0;font:12px/1.55 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;
     max-height:260px;overflow:auto;color:var(--text)}
@@ -108,47 +121,53 @@
   <section class="panel" aria-label="Query">
     <div class="controls">
       <div class="field" style="flex:1 1 100%">
-        <span class="label">Intervallo</span>
+        <span class="label">Interval</span>
         <div class="presets" id="presets">
           <button class="chip" data-min="15">15 min</button>
-          <button class="chip" data-min="60">1 ora</button>
-          <button class="chip" data-min="360">6 ore</button>
-          <button class="chip" data-min="1440" aria-pressed="true">24 ore</button>
-          <button class="chip" data-min="10080">7 giorni</button>
+          <button class="chip" data-min="60">1 hour</button>
+          <button class="chip" data-min="360">6 hours</button>
+          <button class="chip" data-min="1440" aria-pressed="true">24 hours</button>
+          <button class="chip" data-min="10080">7 days</button>
         </div>
       </div>
       <div class="field">
-        <label class="label" for="from">Da</label>
+        <label class="label" for="from">From</label>
         <input type="datetime-local" id="from">
       </div>
       <div class="field">
-        <label class="label" for="to">A</label>
+        <label class="label" for="to">To</label>
         <input type="datetime-local" id="to">
       </div>
-      <div class="field" style="flex:1;min-width:170px">
-        <label class="label" for="services">Servizi</label>
-        <input type="text" id="services" value="bs-food" spellcheck="false">
+      <div class="field" id="envField" hidden style="flex:0 1 190px;min-width:150px">
+        <label class="label" for="environment">Environment</label>
+        <select id="environment"></select>
       </div>
-      <div class="field" style="flex:1;min-width:170px">
-        <label class="label" for="exclude">Escludi severità</label>
+      <div class="field" style="flex:1;min-width:200px">
+        <label class="label" for="service">Service</label>
+        <select id="service"><option value="">All services</option></select>
+      </div>
+      <div class="field" style="flex:1;min-width:230px">
+        <span class="label">Exclude severities</span>
+        <div class="sevchecks" id="sevchecks"></div>
         <input type="text" id="exclude" value="INFO, DEBUG, ''" spellcheck="false">
       </div>
-      <button class="primary" id="fetchBtn">Scarica da SigNoz</button>
+      <button class="primary" id="fetchBtn">Fetch from SigNoz</button>
     </div>
     <div id="status" role="status"></div>
   </section>
 
   <div class="toolbar">
     <div id="summary">—</div>
-    <input type="text" id="search" placeholder="Cerca nei template…" spellcheck="false">
-    <div class="sort" role="group" aria-label="Ordinamento">
-      <button id="sortCount" aria-pressed="true">Per occorrenze</button>
-      <button id="sortRecent" aria-pressed="false">Più recenti</button>
+    <select id="severityFilter" aria-label="Filter by severity"><option value="">All severities</option></select>
+    <input type="text" id="search" placeholder="Search templates…" spellcheck="false">
+    <div class="sort" role="group" aria-label="Sorting">
+      <button id="sortCount" aria-pressed="true">By count</button>
+      <button id="sortRecent" aria-pressed="false">Most recent</button>
     </div>
   </div>
 
   <div id="list" aria-live="polite"></div>
-  <div id="empty" hidden>Nessun cluster in questo intervallo.<br>Scarica i log da SigNoz per popolare il catalogo.</div>
+  <div id="empty" hidden>No clusters in this interval.<br>Fetch logs from SigNoz to populate the catalog.</div>
 
 </div>
 
@@ -157,23 +176,35 @@
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
-// ‹placeholder› → chip (la firma del tool: si vede cosa è stato mascherato)
+// ‹placeholder› → chip (the tool's signature: you can see what got masked)
 const renderTemplate = (t) => esc(t).replace(/‹([^›]{1,10})›/g, '<span class="ph">‹$1›</span>');
 
-const fmtDate = (ms) => new Date(ms).toLocaleString('it-IT', {day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+const fmtDate = (ms) => new Date(ms).toLocaleString(undefined, {day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'});
 function relTime(ms){
   const d = Date.now() - ms;
-  if (d < 90e3) return 'ora';
-  if (d < 3600e3) return Math.round(d/60e3) + ' min fa';
-  if (d < 86400e3) return Math.round(d/3600e3) + ' h fa';
-  return Math.round(d/86400e3) + ' g fa';
+  if (d < 90e3) return 'now';
+  if (d < 3600e3) return Math.round(d/60e3) + ' min ago';
+  if (d < 86400e3) return Math.round(d/3600e3) + ' h ago';
+  return Math.round(d/86400e3) + ' d ago';
 }
 const toLocalInput = (ms) => {
   const d = new Date(ms - new Date(ms).getTimezoneOffset()*60e3);
   return d.toISOString().slice(0,16);
 };
 
-const state = { sort:'count', q:'', expanded:new Set(), timer:null };
+const state = { sort:'count', q:'', service:'', severity:'', environment:'', environments:[],
+                traceTpls:{}, expanded:new Set(), timer:null };
+
+// The fixed, known severity levels — SigNoz is never queried for these.
+const SEVERITIES = ['FATAL', 'ERROR', 'WARN', 'INFO', 'DEBUG', 'TRACE'];
+const SEV_SET = new Set(SEVERITIES);
+
+// Build a SigNoz trace deep-link from the template of the environment the log came from
+// ({traceId} placeholder). Null when that environment is no longer configured.
+const traceHref = (id, env) => {
+  const tpl = state.traceTpls[env || state.environment];
+  return (tpl && id) ? tpl.replace('{traceId}', encodeURIComponent(id)) : null;
+};
 
 function range(){
   return { start: new Date($('from').value).getTime(), end: new Date($('to').value).getTime() };
@@ -187,18 +218,64 @@ function parseList(value){
   return value.split(',').map(s => s.trim().replace(/^'|'$/g,''));
 }
 
+// The "Exclude severities" field is comma-separated and freely editable; the
+// checkboxes above it are a shortcut. Tokens that aren't standard severities
+// (e.g. '' for logs with no severity) are preserved when toggling boxes.
+const excludeTokens = () => $('exclude').value.split(',').map(s => s.trim()).filter(Boolean);
+const bareSeverity = (t) => t.replace(/^'|'$/g,'').toUpperCase();
+function syncFieldFromChecks(){
+  const checked = SEVERITIES.filter(s => $('sev-' + s).checked);
+  const extras = excludeTokens().filter(t => !SEV_SET.has(bareSeverity(t)));
+  $('exclude').value = [...checked, ...extras].join(', ');
+}
+function syncChecksFromField(){
+  const present = new Set(excludeTokens().map(bareSeverity));
+  for (const s of SEVERITIES) $('sev-' + s).checked = present.has(s);
+}
+function fillFilter(sel, values, allLabel){
+  const cur = sel.value;
+  sel.innerHTML = `<option value="">${allLabel}</option>` +
+    values.filter(Boolean).map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
+  sel.value = cur; // preserve the current selection if still present
+}
+
+// ---------- discovery: services + severities from SigNoz (one call) ----------
+// Populates the Service dropdown (drives fetch + view filter) and the severity filter.
+async function loadDiscovery(){
+  let services = [];
+  try{
+    const params = state.environment ? '?environment=' + encodeURIComponent(state.environment) : '';
+    const j = await (await fetch('/api/discover' + params)).json();
+    services = (j.services || []).filter(Boolean);
+  }catch{ /* SigNoz unreachable: the dropdown stays minimal */ }
+  fillFilter($('service'), services, 'All services');
+  state.service = $('service').value;
+}
+
 // ---------- meta ----------
 async function loadMeta(){
   try{
     const m = await (await fetch('/api/meta')).json();
     const st = m.stats || {};
-    $('dbstats').textContent = `${st.clusters||0} cluster · ${st.logs||0} log a catalogo`;
-    if (m.defaults){
-      if (!$('services').dataset.touched) $('services').value = m.defaults.services.join(', ');
-      if (!$('exclude').dataset.touched)
-        $('exclude').value = m.defaults.excludeSeverities.map(s => s === '' ? "''" : s).join(', ');
-    }
-  }catch{ /* server giù: lo segnala la lista */ }
+    const via = m.source && m.source.name ? ` · via ${m.source.name}` : '';
+    $('dbstats').textContent = `${st.clusters||0} clusters · ${st.logs||0} logs cataloged${via}`;
+    if (m.defaults) state.traceTpls = m.defaults.traceUrlTemplates || {};
+    state.environments = m.configured || [];
+    fillEnvironments(state.environments, m.defaults && m.defaults.environment);
+  }catch{ /* server down: the list will report it */ }
+}
+
+// The picker only appears with more than one environment: a single-SigNoz setup should not
+// grow a control that has nothing to choose.
+function fillEnvironments(configured, fallback){
+  const sel = $('environment');
+  const previous = state.environment;
+  sel.innerHTML = configured.map(e =>
+    `<option value="${esc(e.id)}">${esc(e.label || e.id)}</option>`).join('');
+  const ids = configured.map(e => e.id);
+  state.environment = ids.includes(previous) ? previous : (ids.includes(fallback) ? fallback : (ids[0] || ''));
+  sel.value = state.environment;
+  $('envField').hidden = configured.length < 2;
 }
 
 // ---------- clusters ----------
@@ -206,32 +283,41 @@ async function loadClusters(){
   const { start, end } = range();
   if (!Number.isFinite(start) || !Number.isFinite(end)) return;
   const params = new URLSearchParams({ start, end, sort: state.sort });
+  if (state.environment) params.set('environment', state.environment);
   if (state.q) params.set('q', state.q);
+  if (state.service) params.set('service', state.service);
+  if (state.severity) params.set('severity', state.severity);
   let data;
   try{
     const res = await fetch('/api/clusters?' + params);
     data = await res.json();
     if (!res.ok) throw new Error(data.error || res.status);
   }catch(err){
-    $('summary').textContent = 'Errore nel caricamento: ' + err.message;
+    $('summary').textContent = 'Load error: ' + err.message;
     return;
   }
   const clusters = data.clusters || [];
   const tot = clusters.reduce((a,c) => a + c.inRange, 0);
-  $('summary').textContent = `${clusters.length} cluster · ${tot} occorrenze nell'intervallo`;
+  $('summary').textContent = `${clusters.length} clusters · ${tot} occurrences in the interval`;
   $('empty').hidden = clusters.length > 0;
 
-  $('list').innerHTML = clusters.map(c => `
-    <div class="row" data-id="${c.id}">
-      <button class="rowhead" aria-expanded="${state.expanded.has(c.id)}">
+  const showEnv = state.environments.length > 1;
+  $('list').innerHTML = clusters.map(c => {
+    const tHref = traceHref(c.lastTraceId, c.environment);
+    return `
+    <div class="row" data-id="${c.id}" data-env="${esc(c.environment || '')}">
+      <div class="rowhead" role="button" tabindex="0" aria-expanded="${state.expanded.has(c.id)}">
         <span class="rail ${esc(c.severity)}"></span>
         <span class="count">${c.inRange}</span>
         <span class="sev ${esc(c.severity)}">${esc(c.severity || '—')}</span>
-        <span class="tpl">${renderTemplate(c.template)}</span>
-        <span class="meta">ultimo: ${relTime(c.lastInRange)}<br>totale storico: ${c.total}</span>
-      </button>
+        <span class="tpl">${showEnv ? `<span class="envtag">${esc(c.environment)}</span>` : ''}${renderTemplate(c.template)}</span>
+        <span class="meta">last: ${relTime(c.lastInRange)}<br>total: ${c.total}${
+          tHref ? `<br><a class="trace" href="${esc(tHref)}" target="_blank" rel="noopener" data-trace>trace ↗</a>` : ''
+        }</span>
+      </div>
       <div class="detail" hidden></div>
-    </div>`).join('');
+    </div>`;
+  }).join('');
 
   for (const id of [...state.expanded]){
     const row = $('list').querySelector(`.row[data-id="${id}"]`);
@@ -240,6 +326,7 @@ async function loadClusters(){
 }
 
 async function openDetail(row, id){
+  const rowEnv = row.dataset.env || state.environment;
   const box = row.querySelector('.detail');
   box.hidden = false;
   row.querySelector('.rowhead').setAttribute('aria-expanded','true');
@@ -247,33 +334,35 @@ async function openDetail(row, id){
   const { start, end } = range();
   const d = await (await fetch(`/api/clusters/${id}?start=${start}&end=${end}&limit=15`)).json();
   const samples = d.samples || [];
+  const latest = samples.find(s => s.attributes && s.attributes.trace_id);
+  const latestHref = latest ? traceHref(latest.attributes.trace_id, rowEnv) : null;
   box.innerHTML = `
     <div class="dhead">
-      <span>${samples.length} log di esempio (più recenti)</span>
-      <button class="ghost" data-del="${id}">Elimina cluster</button>
+      <span>${samples.length} sample logs (most recent)</span>
+      <span class="actions">
+        ${latestHref ? `<a class="trace" href="${esc(latestHref)}" target="_blank" rel="noopener">open latest trace ↗</a>` : ''}
+        <button class="ghost" data-latest="${id}">Copy latest</button>
+        <button class="ghost" data-del="${id}">Delete cluster</button>
+      </span>
     </div>` +
-    samples.map(s => `
+    samples.map(s => {
+      const th = traceHref(s.attributes && s.attributes.trace_id, rowEnv);
+      return `
       <div class="sample">
-        <time>${fmtDate(s.ts)}</time>
+        <div class="srow">
+          <time>${fmtDate(s.ts)}</time>
+          ${th ? `<a class="trace" href="${esc(th)}" target="_blank" rel="noopener">trace ↗</a>` : ''}
+        </div>
         <pre>${esc(s.body)}</pre>
         ${s.attributes && Object.keys(s.attributes).length ? `
-          <details><summary>attributi</summary>
+          <details><summary>attributes</summary>
             <div class="attrs">${esc(JSON.stringify(s.attributes, null, 2))}</div>
           </details>` : ''}
-      </div>`).join('');
+      </div>`;
+    }).join('');
 }
 
-$('list').addEventListener('click', async (e) => {
-  const del = e.target.closest('[data-del]');
-  if (del){
-    if (!confirm('Eliminare il cluster e tutti i suoi log dal catalogo?')) return;
-    await fetch('/api/clusters/' + del.dataset.del, { method:'DELETE' });
-    state.expanded.delete(Number(del.dataset.del));
-    loadClusters(); loadMeta();
-    return;
-  }
-  const head = e.target.closest('.rowhead');
-  if (!head) return;
+function toggleRow(head){
   const row = head.closest('.row');
   const id = Number(row.dataset.id);
   if (state.expanded.has(id)){
@@ -284,22 +373,61 @@ $('list').addEventListener('click', async (e) => {
     state.expanded.add(id);
     openDetail(row, id);
   }
+}
+
+$('list').addEventListener('click', async (e) => {
+  const cp = e.target.closest('[data-latest]');
+  if (cp){
+    const { start, end } = range();
+    const prev = cp.textContent;
+    cp.disabled = true; cp.textContent = 'Copying…';
+    try{
+      const res = await fetch(`/api/clusters/${cp.dataset.latest}/latest?start=${start}&end=${end}`);
+      const d = await res.json();
+      if (!res.ok) throw new Error(d.error || res.status);
+      await navigator.clipboard.writeText(JSON.stringify(d, null, 2));
+      cp.textContent = 'Copied ✓';
+    }catch(err){
+      cp.textContent = 'Copy failed';
+    }
+    setTimeout(() => { cp.textContent = prev; cp.disabled = false; }, 1500);
+    return;
+  }
+  const del = e.target.closest('[data-del]');
+  if (del){
+    if (!confirm('Delete this cluster and all its logs from the catalog?')) return;
+    await fetch('/api/clusters/' + del.dataset.del, { method:'DELETE' });
+    state.expanded.delete(Number(del.dataset.del));
+    loadClusters(); loadMeta();
+    return;
+  }
+  if (e.target.closest('a')) return; // let trace links open normally
+  const head = e.target.closest('.rowhead');
+  if (head) toggleRow(head);
 });
 
-// ---------- fetch da SigNoz ----------
+$('list').addEventListener('keydown', (e) => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('rowhead')){
+    e.preventDefault();
+    toggleRow(e.target);
+  }
+});
+
+// ---------- fetch from SigNoz ----------
 $('fetchBtn').addEventListener('click', async () => {
   const { start, end } = range();
   const btn = $('fetchBtn'), status = $('status');
   btn.disabled = true;
   status.className = '';
-  status.innerHTML = '<span class="spin"></span> Scarico i log da SigNoz…';
+  status.innerHTML = `<span class="spin"></span> Fetching logs from ${esc(state.environment || 'SigNoz')}…`;
   try{
     const res = await fetch('/api/fetch', {
       method:'POST',
       headers:{'Content-Type':'application/json'},
       body: JSON.stringify({
+        environment: state.environment || undefined,
         start, end,
-        services: parseList($('services').value).filter(Boolean),
+        services: [$('service').value].filter(Boolean),
         excludeSeverities: parseList($('exclude').value),
       }),
     });
@@ -307,14 +435,16 @@ $('fetchBtn').addEventListener('click', async () => {
     if (!res.ok) throw new Error(j.error || ('HTTP ' + res.status));
     status.className = 'ok';
     status.textContent =
-      `${j.fetched} log scaricati (API ${j.apiVersion}, ${(j.durationMs/1000).toFixed(1)}s) · ` +
-      `${j.inserted} nuovi · ${j.duplicates} già a catalogo · ${j.clustersTouched} cluster aggiornati` +
-      (j.truncated ? ' · ATTENZIONE: limite raggiunto, intervallo incompleto' : '');
+      `${j.fetched} logs fetched from ${j.environment} (API ${j.apiVersion}, ${(j.durationMs/1000).toFixed(1)}s) · ` +
+      `${j.inserted} new · ${j.duplicates} already cataloged · ${j.clustersTouched} clusters updated` +
+      (j.truncated ? ' · WARNING: limit reached, interval incomplete' : '') +
+      (j.expression ? `\n→ query sent to SigNoz: ${j.expression}` : '');
   }catch(err){
     status.className = 'err';
-    status.textContent = 'Errore: ' + err.message;
+    status.textContent = 'Error: ' + err.message;
   }
   btn.disabled = false;
+  state.service = $('service').value;
   loadClusters();
   loadMeta();
 });
@@ -331,7 +461,17 @@ for (const id of ['from','to']) $(id).addEventListener('change', () => {
   for (const c of $('presets').children) c.setAttribute('aria-pressed','false');
   loadClusters();
 });
-for (const id of ['services','exclude']) $(id).addEventListener('input', (e) => e.target.dataset.touched = '1');
+$('exclude').addEventListener('input', syncChecksFromField);
+$('sevchecks').addEventListener('change', syncFieldFromChecks);
+$('service').addEventListener('change', (e) => { state.service = e.target.value; loadClusters(); });
+$('environment').addEventListener('change', async (e) => {
+  state.environment = e.target.value;
+  state.expanded.clear();          // cluster ids are not comparable across environments
+  await loadDiscovery();          // service names are per environment too
+  loadClusters();
+});
+
+$('severityFilter').addEventListener('change', (e) => { state.severity = e.target.value; loadClusters(); });
 
 $('search').addEventListener('input', (e) => {
   clearTimeout(state.timer);
@@ -348,7 +488,17 @@ function setSort(s){
 
 // ---------- init ----------
 setPreset(1440);
-loadMeta().then(loadClusters);
+// Severity checkboxes (fixed list) + the severity view filter, then reflect the
+// initial "Exclude severities" value into the checkboxes.
+$('sevchecks').innerHTML = SEVERITIES
+  .map(s => `<label><input type="checkbox" id="sev-${s}">${s}</label>`).join('');
+fillFilter($('severityFilter'), SEVERITIES, 'All severities');
+syncChecksFromField();
+(async () => {
+  await loadMeta();        // db stats, environments, per-environment trace templates
+  await loadDiscovery();   // GET /api/discover → Service dropdown for that environment
+  loadClusters();
+})();
 </script>
 </body>
 </html>

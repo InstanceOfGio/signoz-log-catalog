@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: log-catalog
+  labels: { app: log-catalog }
+spec:
+  # Headless: the StatefulSet has one replica and nothing needs to load-balance across it.
+  clusterIP: None
+  selector: { app: log-catalog }
+  ports:
+    - name: http
+      port: 3199
+      targetPort: http

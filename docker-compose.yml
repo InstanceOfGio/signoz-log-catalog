@@ -1,0 +1,21 @@
+services:
+  log-catalog:
+    # Local build; swap for `image: ghcr.io/instanceofgio/signoz-log-catalog:latest`
+    # to run the published image instead.
+    build: .
+    image: signoz-log-catalog:local
+    init: true # PID 1 that forwards SIGTERM, so `docker compose stop` is clean
+    ports:
+      # Host-local only: put a TLS terminator in front of it for anything else
+      # (an Ingress in Kubernetes — see deploy/k8s/).
+      - '127.0.0.1:3199:3199'
+    env_file:
+      - .env
+    environment:
+      DB_PATH: /app/data/catalog.db
+    volumes:
+      - catalog-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  catalog-data:

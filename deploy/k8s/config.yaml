@@ -1,0 +1,50 @@
+# Non-secret configuration. The environment list lives here; the keys live in the Secret.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: log-catalog-config
+data:
+  PORT: '3199'
+  LOG_SOURCE: signoz
+  AUTH_REALM: Log Catalog
+
+  # The environments this instance can target, in dropdown order. The first is the default.
+  SIGNOZ_ENVIRONMENTS: 'prod,staging'
+
+  # One block per id. In-cluster SigNoz is reachable by Service DNS, which keeps the
+  # traffic internal and off the public network:
+  #   SIGNOZ_PROD_BASE_URL: http://signoz-query-service.signoz.svc.cluster.local:8080
+  SIGNOZ_PROD_BASE_URL: https://signoz.prod.example.com
+  SIGNOZ_PROD_LABEL: Production
+  SIGNOZ_STAGING_BASE_URL: https://signoz.staging.example.com
+  SIGNOZ_STAGING_LABEL: Staging
+
+  # Trace deep-links, per environment if their paths differ; otherwise the global default
+  # ({base}/trace/{traceId}) applies to all of them.
+  SIGNOZ_TRACE_URL: '{base}/trace/{traceId}'
+
+  MAX_LOGS_PER_FETCH: '20000'
+  SIM_THRESHOLD: '0.72'
+---
+# Template only — do not commit real values. Create it from the CLI instead:
+#
+#   kubectl create secret generic log-catalog-secrets \
+#     --from-literal=SIGNOZ_PROD_API_KEY=… \
+#     --from-literal=SIGNOZ_STAGING_API_KEY=… \
+#     --from-literal=AUTH_USER=gio \
+#     --from-literal=AUTH_PASSWORD="$(openssl rand -base64 24)"
+#
+# Setting only one of AUTH_USER/AUTH_PASSWORD is a deliberate startup failure, not a
+# silently open app. API keys for the catalog's own API are not configured here at all —
+# they are minted into the DB:
+#   kubectl exec sts/log-catalog -- node dist/cli/apikey.js create ci
+apiVersion: v1
+kind: Secret
+metadata:
+  name: log-catalog-secrets
+type: Opaque
+stringData:
+  SIGNOZ_PROD_API_KEY: replace-me
+  SIGNOZ_STAGING_API_KEY: replace-me
+  AUTH_USER: replace-me
+  AUTH_PASSWORD: replace-me

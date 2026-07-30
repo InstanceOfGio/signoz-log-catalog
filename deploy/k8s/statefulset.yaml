@@ -1,0 +1,78 @@
+# A StatefulSet with one replica, not a Deployment: the catalog is SQLite, which has a
+# single writer. Two pods on one volume corrupt it, and a rolling update would briefly run
+# exactly that — hence replicas: 1 and an OnDelete-free default (Recreate semantics come
+# from the RWO volume, which the new pod cannot mount until the old one lets go).
+#
+# Scaling out is not a configuration change here: it needs Postgres instead of SQLite.
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: log-catalog
+  labels: { app: log-catalog }
+spec:
+  replicas: 1
+  serviceName: log-catalog
+  selector:
+    matchLabels: { app: log-catalog }
+  template:
+    metadata:
+      labels: { app: log-catalog }
+    spec:
+      securityContext:
+        # The image already runs as uid 1000 (`node`); fsGroup makes the PVC writable by it.
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: app
+          image: ghcr.io/instanceofgio/signoz-log-catalog:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 3199
+          env:
+            - name: DB_PATH
+              value: /app/data/catalog.db
+          envFrom:
+            # Non-secret settings (SIGNOZ_ENVIRONMENTS, per-environment BASE_URLs, …)
+            - configMapRef: { name: log-catalog-config }
+            # API keys and the Basic password. One key per variable, which is why the
+            # environment config uses prefixed vars instead of one JSON blob.
+            - secretRef: { name: log-catalog-secrets }
+          # /api/livez is the only endpoint outside the auth gate. Probing an
+          # authenticated one would see 401, which kubelet counts as a failure and would
+          # CrashLoopBackOff a healthy pod.
+          startupProbe:
+            httpGet: { path: /api/livez, port: http }
+            failureThreshold: 30
+            periodSeconds: 2
+          livenessProbe:
+            httpGet: { path: /api/livez, port: http }
+            periodSeconds: 20
+            timeoutSeconds: 3
+          readinessProbe:
+            httpGet: { path: /api/livez, port: http }
+            periodSeconds: 10
+            timeoutSeconds: 3
+          resources:
+            requests: { cpu: 50m, memory: 128Mi }
+            limits: { cpu: '1', memory: 512Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true # the only writes go to /app/data
+            capabilities: { drop: ['ALL'] }
+          volumeMounts:
+            - name: data
+              mountPath: /app/data
+      terminationGracePeriodSeconds: 20
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ['ReadWriteOnce'] # block storage. NEVER NFS/RWX: SQLite WAL corrupts on network filesystems
+        resources:
+          requests:
+            storage: 5Gi
+        # storageClassName: <your block storage class>   # omit to use the cluster default
