@@ -1,0 +1,54 @@
+/* Chips carry the smallest radius (3px): they are the flattest control in the system. */
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-1);
+  color: var(--fg-1);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1;
+  padding: 5px 9px;
+  cursor: pointer;
+  transition:
+    background-color 90ms linear,
+    border-color 90ms linear,
+    color 90ms linear;
+}
+
+.chip:hover {
+  border-color: var(--line-2);
+  color: var(--fg-0);
+}
+
+.chip[aria-pressed='true'] {
+  background: var(--accent-soft);
+  border-color: color-mix(in oklab, var(--accent) 55%, transparent);
+  color: var(--accent);
+}
+
+/* Static chips (a value, not a control) must not look clickable. */
+.static {
+  cursor: default;
+}
+.static:hover {
+  border-color: var(--line);
+  color: var(--fg-1);
+}
+
+.dismiss {
+  display: inline-flex;
+  border: none;
+  background: none;
+  padding: 0;
+  margin-left: 2px;
+  color: inherit;
+  cursor: pointer;
+  line-height: 0;
+}
+.dismiss:hover {
+  color: var(--sev-error);
+}

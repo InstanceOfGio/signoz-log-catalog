@@ -1,0 +1,84 @@
+/* Variant A — the catalog default. Vertical scanning, expansion in place. */
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.row {
+  border: 1px solid var(--line);
+  border-radius: var(--r-3);
+  background: var(--bg-1);
+  box-shadow: var(--shadow-1);
+  overflow: hidden;
+}
+
+.row[data-expanded='true'] {
+  border-color: var(--line-2);
+}
+
+.head {
+  display: grid;
+  grid-template-columns: 4px 20px 92px 76px 1fr 160px;
+  gap: 0 var(--s-3);
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  padding: 0 var(--s-3) 0 0;
+}
+
+.head:hover {
+  background: var(--bg-2);
+}
+
+.caret {
+  color: var(--fg-2);
+  line-height: 0;
+  display: flex;
+  justify-content: center;
+}
+
+.count {
+  font-family: var(--font-mono);
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  padding: var(--row-py) 0;
+  color: var(--fg-0);
+}
+
+.level {
+  padding: var(--row-py) 0;
+}
+
+.pattern {
+  padding: var(--row-py) 0;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.meta {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--fg-2);
+  text-align: right;
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
+  padding: var(--row-py) 0;
+}
+
+.metaLine {
+  display: block;
+  white-space: nowrap;
+}

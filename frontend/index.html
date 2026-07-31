@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="it" data-theme="dark" data-density="comfortable">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark light" />
+    <title>cat a log</title>
+    <script>
+      // Theme and density before first paint, so a light-theme user never sees a dark flash.
+      try {
+        const t = localStorage.getItem('catalog.theme');
+        const d = localStorage.getItem('catalog.density');
+        const root = document.documentElement;
+        root.dataset.theme = t || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+        if (d) root.dataset.density = d;
+      } catch {
+        /* private mode: defaults in the markup stand */
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

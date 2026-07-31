@@ -1,0 +1,89 @@
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  padding: 14px var(--s-6);
+  background: var(--bg-1);
+  border-bottom: 1px solid var(--line);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* The mark: a rounded square with two ears. Drawn in CSS so it inherits the accent. */
+.mark {
+  position: relative;
+  width: 22px;
+  height: 22px;
+  flex: 0 0 auto;
+  border-radius: var(--r-2);
+  background: var(--accent-soft);
+  border: 1px solid color-mix(in oklab, var(--accent) 45%, transparent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ear {
+  position: absolute;
+  top: -5px;
+  width: 0;
+  height: 0;
+  border-left: 3px solid transparent;
+  border-right: 3px solid transparent;
+  border-bottom: 5px solid color-mix(in oklab, var(--accent) 45%, transparent);
+}
+.earLeft {
+  left: 2px;
+}
+.earRight {
+  right: 2px;
+}
+
+.pupil {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.name {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--fg-0);
+}
+
+.source {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--fg-2);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.live {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--sev-info);
+  animation: pulse 2.4s ease-in-out infinite;
+}
+
+.spacer {
+  margin-left: auto;
+}
+
+.toggles {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}

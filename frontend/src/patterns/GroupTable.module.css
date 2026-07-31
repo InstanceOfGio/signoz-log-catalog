@@ -1,0 +1,89 @@
+/* Variant C — for ordering and comparing numbers. One border around the table, row
+   dividers inside. */
+
+.wrap {
+  border: 1px solid var(--line);
+  border-radius: var(--r-3);
+  background: var(--bg-1);
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: var(--row-fs);
+}
+
+.table th {
+  text-align: left;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--fg-2);
+  padding: var(--s-2) var(--s-3);
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+  background: var(--bg-1);
+  position: sticky;
+  top: 0;
+}
+
+.numeric {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.table td {
+  padding: var(--row-py) var(--s-3);
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+  color: var(--fg-1);
+}
+
+.table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.rowButton {
+  cursor: pointer;
+}
+
+.rowButton:hover td {
+  background: var(--bg-2);
+}
+
+.level {
+  white-space: nowrap;
+}
+
+.pattern {
+  color: var(--fg-0);
+  max-width: 0;
+  width: 60%;
+}
+
+.service {
+  white-space: nowrap;
+}
+
+.count {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--fg-0);
+  white-space: nowrap;
+}
+
+.last {
+  text-align: right;
+  white-space: nowrap;
+  color: var(--fg-2);
+}
+
+.detailCell {
+  padding: 0;
+  border-bottom: 1px solid var(--line);
+}

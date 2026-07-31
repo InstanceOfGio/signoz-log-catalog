@@ -1,0 +1,116 @@
+/* Under every group there is always the single event. Fixed columns, timestamp left,
+   message elastic. */
+
+.detail {
+  border-top: 1px solid var(--line);
+  background: var(--bg-0);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  flex-wrap: wrap;
+  padding: var(--s-2) var(--s-3);
+  border-bottom: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fg-2);
+}
+
+.actions {
+  margin-left: auto;
+  display: flex;
+  gap: var(--s-1);
+  align-items: center;
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+}
+
+.raw {
+  display: grid;
+  grid-template-columns: 96px 12px 130px 1fr auto;
+  gap: 0 var(--s-3);
+  align-items: baseline;
+  padding: calc(var(--row-py) - 3px) var(--s-3);
+  border-bottom: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: var(--row-fs);
+  line-height: 1.5;
+}
+
+.raw:last-child {
+  border-bottom: none;
+}
+
+.raw:hover {
+  background: var(--bg-1);
+}
+
+.ts {
+  color: var(--fg-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.dot {
+  align-self: center;
+}
+
+.service {
+  color: var(--fg-1);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.message {
+  color: var(--fg-0);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  margin: 0;
+  font: inherit;
+}
+
+.traceId {
+  color: var(--fg-2);
+  white-space: nowrap;
+  font-size: 0.92em;
+}
+
+.attributes {
+  grid-column: 4 / -1;
+  margin-top: var(--s-1);
+}
+
+.attributes summary {
+  cursor: pointer;
+  color: var(--fg-2);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.attributesBody {
+  margin: var(--s-1) 0 0;
+  padding: var(--s-2);
+  background: var(--bg-1);
+  border: 1px solid var(--line);
+  border-radius: var(--r-2);
+  color: var(--fg-1);
+  font-size: 12px;
+  white-space: pre-wrap;
+  overflow-x: auto;
+}
+
+.empty {
+  padding: var(--s-4) var(--s-3);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--fg-2);
+}

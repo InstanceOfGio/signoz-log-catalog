@@ -1,0 +1,83 @@
+/* Status markers are filled shapes coloured by severity — never an icon, never an emoji. */
+
+.dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--sev);
+  flex: 0 0 auto;
+}
+
+.square {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--sev);
+  flex: 0 0 auto;
+}
+
+/* The 4px rail that colours a whole row from its left edge. */
+.rail {
+  align-self: stretch;
+  width: 100%;
+  background: var(--sev);
+}
+
+.label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--sev);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid color-mix(in oklab, var(--sev) 40%, transparent);
+  background: color-mix(in oklab, var(--sev) 12%, transparent);
+  border-radius: var(--r-1);
+  padding: 2px 7px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--sev);
+  line-height: 1.4;
+}
+
+/* Neutral counterpart, for values that are not severities (environment, service, count). */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--bg-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-1);
+  color: var(--fg-1);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  padding: 1px 6px;
+  line-height: 1.5;
+}
+
+.trendUp {
+  color: var(--sev-error);
+}
+.trendDown {
+  color: var(--sev-info);
+}
+.trendFlat {
+  color: var(--fg-2);
+}
+.trend {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}

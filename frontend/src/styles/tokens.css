@@ -1,0 +1,85 @@
+/*
+ * Design tokens, copied verbatim from the "cat a log" design system (v0.1).
+ * This file is the contract: components read these variables and never hardcode a
+ * colour, radius or row metric. Changing the system means changing this file only.
+ *
+ * The rules the tokens encode:
+ *  - cold neutrals for the whole frame; colour is reserved for severity and one accent
+ *  - Plex Sans for the UI, Plex Mono for anything that came from the machine
+ *  - three radii only (3px chips, 5px controls, 8px cards), 4px spacing grid
+ */
+
+:root {
+  --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  --bg-0: #0c0f13;
+  --bg-1: #12161b;
+  --bg-2: #181d24;
+  --bg-3: #212832;
+  --line: #262e39;
+  --line-2: #36404d;
+  --fg-0: #e6ebf1;
+  --fg-1: #a3aebd;
+  --fg-2: #6d7889;
+  --accent: #35c5d8;
+  --accent-fg: #04252b;
+  --accent-soft: #12343b;
+
+  --sev-trace: #737f90;
+  --sev-debug: #5b9bd5;
+  --sev-info: #35c5d8;
+  --sev-warn: #e3a13a;
+  --sev-error: #e5484d;
+  --sev-fatal: #b45ce8;
+
+  --r-1: 3px;
+  --r-2: 5px;
+  --r-3: 8px;
+
+  --row-py: 11px;
+  --row-fs: 13px;
+
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-2: 0 8px 24px -6px rgba(0, 0, 0, 0.55);
+
+  /* 4px grid, named so components stop inventing their own spacing. */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-6: 24px;
+  --s-8: 32px;
+  --s-12: 48px;
+}
+
+[data-theme='light'] {
+  --bg-0: #fbfcfd;
+  --bg-1: #ffffff;
+  --bg-2: #f3f5f8;
+  --bg-3: #e9edf2;
+  --line: #dde3ea;
+  --line-2: #c3ccd7;
+  --fg-0: #131820;
+  --fg-1: #4d5865;
+  --fg-2: #78838f;
+  --accent: #0e8fa0;
+  --accent-fg: #ffffff;
+  --accent-soft: #e2f4f7;
+
+  --sev-trace: #6b7684;
+  --sev-debug: #2f6fb0;
+  --sev-info: #0e8fa0;
+  --sev-warn: #a96b0c;
+  --sev-error: #c62a2f;
+  --sev-fatal: #8e35b0;
+
+  --shadow-1: 0 1px 2px rgba(15, 25, 40, 0.06);
+  --shadow-2: 0 10px 28px -10px rgba(15, 25, 40, 0.18);
+}
+
+/* Density is a row metric, not a font size for the whole page: only rows shrink. */
+[data-density='compact'] {
+  --row-py: 5px;
+  --row-fs: 12px;
+}

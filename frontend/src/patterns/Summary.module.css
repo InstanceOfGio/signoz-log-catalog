@@ -1,0 +1,125 @@
+/* "Source e riepilogo": the big figure is for the manager, the pattern for the SRE.
+   In the same card the number goes above and the detail below — never the other way. */
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(260px, 1fr) minmax(280px, 1.4fr);
+  gap: var(--s-3);
+  align-items: stretch;
+}
+
+@media (max-width: 860px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.figures {
+  display: flex;
+  gap: var(--s-6);
+  flex-wrap: wrap;
+  margin: var(--s-2) 0 var(--s-3);
+}
+
+.figure {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.big {
+  font-family: var(--font-mono);
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--fg-0);
+  font-variant-numeric: tabular-nums;
+}
+
+.figureLabel {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--fg-2);
+}
+
+.sourceLine {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--fg-1);
+}
+
+.live {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--sev-info);
+  animation: pulse 2.4s ease-in-out infinite;
+  flex: 0 0 auto;
+}
+
+.note {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--fg-2);
+  margin: var(--s-1) 0 0;
+}
+
+/* --- per-severity volume --- */
+
+.bars {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: var(--s-2);
+}
+
+.bar {
+  display: grid;
+  grid-template-columns: 56px 1fr 78px;
+  gap: var(--s-2);
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.barLabel {
+  color: var(--fg-1);
+  text-transform: lowercase;
+}
+
+.track {
+  height: 8px;
+  background: var(--bg-3);
+  border-radius: var(--r-1);
+  overflow: hidden;
+}
+
+.fill {
+  height: 100%;
+  background: var(--sev);
+  border-radius: var(--r-1);
+}
+
+.barValue {
+  text-align: right;
+  color: var(--fg-1);
+  font-variant-numeric: tabular-nums;
+}
+
+.barShare {
+  color: var(--fg-2);
+  margin-left: 5px;
+}
+
+.gap {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--fg-2);
+  margin: var(--s-2) 0 0;
+}

@@ -1,0 +1,55 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: var(--s-3) var(--s-4);
+  align-items: end;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+  margin-top: var(--s-3);
+}
+
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.severities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.action {
+  margin-left: auto;
+}
+
+.status {
+  margin: var(--s-3) 0 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--fg-2);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  min-height: 18px;
+}
+
+.statusOk {
+  color: var(--sev-info);
+}
+
+.statusError {
+  color: var(--sev-error);
+}
+
+.query {
+  display: block;
+  color: var(--fg-2);
+  margin-top: 2px;
+}
