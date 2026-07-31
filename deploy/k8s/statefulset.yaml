@@ -7,16 +7,16 @@
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
-  name: log-catalog
-  labels: { app: log-catalog }
+  name: catalog
+  labels: { app: catalog }
 spec:
   replicas: 1
-  serviceName: log-catalog
+  serviceName: catalog
   selector:
-    matchLabels: { app: log-catalog }
+    matchLabels: { app: catalog }
   template:
     metadata:
-      labels: { app: log-catalog }
+      labels: { app: catalog }
     spec:
       securityContext:
         # The image already runs as uid 1000 (`node`); fsGroup makes the PVC writable by it.
@@ -27,7 +27,7 @@ spec:
         seccompProfile: { type: RuntimeDefault }
       containers:
         - name: app
-          image: ghcr.io/instanceofgio/signoz-log-catalog:latest
+          image: ghcr.io/instanceofgio/catalog:latest
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -37,10 +37,10 @@ spec:
               value: /app/data/catalog.db
           envFrom:
             # Non-secret settings (SIGNOZ_ENVIRONMENTS, per-environment BASE_URLs, …)
-            - configMapRef: { name: log-catalog-config }
+            - configMapRef: { name: catalog-config }
             # API keys and the Basic password. One key per variable, which is why the
             # environment config uses prefixed vars instead of one JSON blob.
-            - secretRef: { name: log-catalog-secrets }
+            - secretRef: { name: catalog-secrets }
           # /api/livez is the only endpoint outside the auth gate. Probing an
           # authenticated one would see 401, which kubelet counts as a failure and would
           # CrashLoopBackOff a healthy pod.

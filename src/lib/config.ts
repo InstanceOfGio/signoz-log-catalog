@@ -54,7 +54,7 @@ const config: AppConfig = {
   // HTTP Basic over the whole app. Both empty = no auth (local dev default).
   authUser: process.env.AUTH_USER || '',
   authPassword: process.env.AUTH_PASSWORD || '',
-  authRealm: process.env.AUTH_REALM || 'Log Catalog',
+  authRealm: process.env.AUTH_REALM || 'cat a log',
 
   // filled in below (need signozBaseUrl / signozTraceUrl first)
   traceUrlTemplate: '',

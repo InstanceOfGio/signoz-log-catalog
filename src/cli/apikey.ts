@@ -6,7 +6,7 @@
  *   npm run key -- revoke 3                 # by id, display prefix, or the key itself
  *
  * Lives in src/ (not scripts/) so it is compiled into the image and can be run against
- * the container's volume:  docker compose exec log-catalog node dist/cli/apikey.js list
+ * the container's volume:  docker compose exec catalog node dist/cli/apikey.js list
  *
  * Keys are stored as SHA-256 digests, so `create` is the only moment the key exists in
  * readable form. Lose it and the fix is to revoke and mint another.

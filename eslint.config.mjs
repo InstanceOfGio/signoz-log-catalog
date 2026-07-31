@@ -3,7 +3,8 @@ import tseslint from 'typescript-eslint';
 import eslintConfigPrettier from 'eslint-config-prettier';
 
 export default tseslint.config(
-  { ignores: ['dist/', 'node_modules/', 'public/', 'data/'] },
+  // frontend/ is a separate project with its own React-aware flat config.
+  { ignores: ['dist/', 'node_modules/', 'public/', 'data/', 'frontend/'] },
   {
     files: ['**/*.ts'],
     extends: [js.configs.recommended, ...tseslint.configs.recommended],

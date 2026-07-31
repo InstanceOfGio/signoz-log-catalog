@@ -1,3 +1,17 @@
+# --- Web stage: build the React UI --------------------------------------------
+# Kept separate from the server build so the frontend's devDependencies (Vite, React
+# types, ESLint) never reach the runtime image. src/types.ts is copied one level up
+# because the UI imports the API types from it — type-only, erased by the build.
+FROM node:22-bookworm-slim AS web
+WORKDIR /build/frontend
+
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci
+
+COPY src/types.ts /build/src/types.ts
+COPY frontend ./
+RUN npm run build
+
 # --- Build stage: compile TypeScript, install production deps -----------------
 FROM node:22-bookworm-slim AS builder
 WORKDIR /app
@@ -28,6 +42,8 @@ ENV NODE_ENV=production \
 
 COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/dist ./dist
+COPY --from=web /build/frontend/dist ./frontend/dist
+# The dependency-free UI, still served if frontend/dist is ever missing.
 COPY public ./public
 COPY package.json ./
 

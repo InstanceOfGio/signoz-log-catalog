@@ -142,7 +142,7 @@ function fakeExchange(authorization?: string, apiKey?: string) {
   };
 }
 
-const basicOnly = { basic: { user: 'gio', password: 's3cret' }, realm: 'Log Catalog', keys: null };
+const basicOnly = { basic: { user: 'gio', password: 's3cret' }, realm: 'cat a log', keys: null };
 
 test('createAuth: valid basic credentials call next() and set no challenge', () => {
   const auth = createAuth(basicOnly);
@@ -161,7 +161,7 @@ test('createAuth: a missing header yields a 401 challenge, not a pass-through', 
   const r = ex.result();
   assert.equal(r.nexted, false);
   assert.equal(r.status, 401);
-  assert.equal(r.headers['WWW-Authenticate'], 'Basic realm="Log Catalog", charset="UTF-8"');
+  assert.equal(r.headers['WWW-Authenticate'], 'Basic realm="cat a log", charset="UTF-8"');
   assert.equal(r.headers['Cache-Control'], 'no-store');
 });
 
@@ -249,8 +249,8 @@ test('createAuth: no basic and no active key leaves the app open (dev default)',
 // ---------- resolveAuth ----------
 
 test('resolveAuth: nothing configured and no store disables auth entirely', () => {
-  assert.equal(resolveAuth({ authUser: '', authPassword: '', authRealm: 'Log Catalog' }), null);
-  assert.equal(resolveAuth({ authUser: '   ', authPassword: '', authRealm: 'Log Catalog' }), null);
+  assert.equal(resolveAuth({ authUser: '', authPassword: '', authRealm: 'cat a log' }), null);
+  assert.equal(resolveAuth({ authUser: '   ', authPassword: '', authRealm: 'cat a log' }), null);
 });
 
 test('resolveAuth: a half-filled configuration throws instead of leaving the app open', () => {
@@ -259,7 +259,7 @@ test('resolveAuth: a half-filled configuration throws instead of leaving the app
 });
 
 test('resolveAuth: both set returns working middleware', () => {
-  const auth = resolveAuth({ authUser: 'gio', authPassword: 's3cret', authRealm: 'Log Catalog' });
+  const auth = resolveAuth({ authUser: 'gio', authPassword: 's3cret', authRealm: 'cat a log' });
   assert.ok(auth);
   const ok = fakeExchange(encode('gio', 's3cret'));
   auth!(ok.req, ok.res, ok.next);

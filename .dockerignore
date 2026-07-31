@@ -2,8 +2,10 @@
 # keeping the context small also keeps secrets and local state out of it.
 .git
 .github
-node_modules
-dist
+# The ** forms matter: frontend/ has its own node_modules and dist, and a local build
+# of either must not leak into the image — both are produced inside it.
+**/node_modules
+**/dist
 data
 docs
 test

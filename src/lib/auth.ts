@@ -77,7 +77,7 @@ export function parseApiKeyHeader(headers: { 'x-api-key'?: string | string[]; au
 /** Realms are quoted in the header, so quotes and backslashes cannot survive inside one. */
 function sanitizeRealm(realm: string): string {
   const cleaned = realm.replace(/[\\"]/g, '').trim();
-  return cleaned || 'Log Catalog';
+  return cleaned || 'cat a log';
 }
 
 /** Deliberately vague: which credential was wrong is not the client's business. */

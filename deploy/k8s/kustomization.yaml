@@ -2,7 +2,7 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
 commonLabels:
-  app.kubernetes.io/name: log-catalog
+  app.kubernetes.io/name: catalog
 
 resources:
   - config.yaml
@@ -12,5 +12,5 @@ resources:
 
 # Pin the image per environment instead of tracking :latest in a cluster.
 images:
-  - name: ghcr.io/instanceofgio/signoz-log-catalog
+  - name: ghcr.io/instanceofgio/catalog
     newTag: latest

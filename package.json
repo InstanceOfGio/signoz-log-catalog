@@ -1,12 +1,16 @@
 {
-  "name": "signoz-log-catalog",
+  "name": "cat-a-log",
   "version": "1.0.0",
-  "description": "Fetch, cluster and catalog SigNoz logs (TypeScript backend + minimal frontend)",
+  "description": "catAlog — fetch, cluster and catalog SigNoz logs (TypeScript backend + React frontend)",
   "main": "dist/server.js",
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "start": "node dist/server.js",
     "dev": "tsx watch src/server.ts",
+    "web:install": "npm --prefix frontend install",
+    "web:dev": "npm --prefix frontend run dev",
+    "web:build": "npm --prefix frontend run build",
+    "web:lint": "npm --prefix frontend run lint",
     "typecheck": "tsc --noEmit",
     "test": "node --import tsx --test $(find test -name '*.test.ts')",
     "key": "tsx src/cli/apikey.ts",

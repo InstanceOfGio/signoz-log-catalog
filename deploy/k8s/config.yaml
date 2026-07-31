@@ -2,11 +2,11 @@
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: log-catalog-config
+  name: catalog-config
 data:
   PORT: '3199'
   LOG_SOURCE: signoz
-  AUTH_REALM: Log Catalog
+  AUTH_REALM: cat a log
 
   # The environments this instance can target, in dropdown order. The first is the default.
   SIGNOZ_ENVIRONMENTS: 'prod,staging'
@@ -28,7 +28,7 @@ data:
 ---
 # Template only — do not commit real values. Create it from the CLI instead:
 #
-#   kubectl create secret generic log-catalog-secrets \
+#   kubectl create secret generic catalog-secrets \
 #     --from-literal=SIGNOZ_PROD_API_KEY=… \
 #     --from-literal=SIGNOZ_STAGING_API_KEY=… \
 #     --from-literal=AUTH_USER=gio \
@@ -37,11 +37,11 @@ data:
 # Setting only one of AUTH_USER/AUTH_PASSWORD is a deliberate startup failure, not a
 # silently open app. API keys for the catalog's own API are not configured here at all —
 # they are minted into the DB:
-#   kubectl exec sts/log-catalog -- node dist/cli/apikey.js create ci
+#   kubectl exec sts/catalog -- node dist/cli/apikey.js create ci
 apiVersion: v1
 kind: Secret
 metadata:
-  name: log-catalog-secrets
+  name: catalog-secrets
 type: Opaque
 stringData:
   SIGNOZ_PROD_API_KEY: replace-me

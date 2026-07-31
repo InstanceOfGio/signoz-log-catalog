@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import path from 'node:path';
 import express, { type Request, type Response } from 'express';
 import config from './lib/config';
@@ -28,7 +29,14 @@ const auth = resolveAuth(config, db.apiKeys);
 if (auth) app.use(auth);
 
 app.use(express.json({ limit: '1mb' }));
-app.use(express.static(path.join(__dirname, '..', 'public')));
+
+// The React UI (frontend/, built with Vite) is served when it has been built; `public/`
+// is the dependency-free fallback, so a clone with no frontend build still has a UI.
+// In development neither is used: `npm run web:dev` serves the UI and proxies here.
+const uiRoots = [path.join(__dirname, '..', 'frontend', 'dist'), path.join(__dirname, '..', 'public')];
+for (const root of uiRoots) {
+  if (fs.existsSync(root)) app.use(express.static(root));
+}
 
 function asInt<F extends number | undefined>(v: unknown, fallback: F): number | F {
   const n = Number(v);
@@ -318,7 +326,7 @@ app.listen(config.port, () => {
   if (!config.authUser && !db.apiKeys.hasActive()) {
     console.warn('⚠  No auth: set AUTH_USER/AUTH_PASSWORD (or mint an API key) before exposing this beyond localhost.');
   }
-  console.log(`Log Catalog running at http://localhost:${config.port}`);
+  console.log(`cat a log running at http://localhost:${config.port}`);
   console.log(
     configured.length
       ? `Environments: ${configured.map((e) => `${e.id}${e.baseUrl ? ` → ${e.baseUrl}` : ''}`).join(', ')}`

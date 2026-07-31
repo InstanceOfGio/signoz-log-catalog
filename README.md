@@ -1,6 +1,6 @@
-# signoz-log-catalog
+# catAlog
 
-[![CI](https://github.com/InstanceOfGio/signoz-log-catalog/actions/workflows/ci.yml/badge.svg)](https://github.com/InstanceOfGio/signoz-log-catalog/actions/workflows/ci.yml)
+[![CI](https://github.com/InstanceOfGio/catAlog/actions/workflows/ci.yml/badge.svg)](https://github.com/InstanceOfGio/catAlog/actions/workflows/ci.yml)
 
 A small TypeScript service (Node backend + frontend) that pulls logs from SigNoz, groups similar ones into clusters and catalogs them in a local SQLite DB. Built to answer the question: "what errors is a given service throwing, and how many of each?"
 
@@ -8,7 +8,7 @@ The log source is **pluggable**: SigNoz is the default, but the clustering/catal
 
 Example default query: `service.name IN ('my-service') AND severity_text NOT IN ('INFO', 'DEBUG', '')`.
 
-![Log Catalog UI](docs/screenshot.png)
+![catAlog UI](docs/screenshot.png)
 
 ## Setup
 
@@ -23,6 +23,16 @@ npm run dev                    # dev: tsx watch → http://localhost:3199
 ```
 
 The backend is TypeScript (`src/`), compiled to `dist/` with `tsc`. `npm run typecheck` runs the compiler without emitting.
+
+The UI is a separate npm project in `frontend/` (React + Vite). Install and build it once and `npm start` serves it:
+
+```bash
+npm run web:install            # npm install inside frontend/
+npm run web:build              # → frontend/dist, served by Express
+npm run web:dev                # UI dev server on :5199, proxies /api to :3199
+```
+
+Without a frontend build the server falls back to `public/index.html`, a dependency-free single-file UI — so a fresh clone always has something to open. See [Frontend](#frontend).
 
 ### Environments (targeting several SigNoz installations)
 
@@ -54,7 +64,7 @@ One middleware (`src/lib/auth.ts`) guards the UI and the whole API, with two kin
 ```bash
 AUTH_USER=gio
 AUTH_PASSWORD=$(openssl rand -base64 24)   # long and random, not a chosen word
-AUTH_REALM=Log Catalog                     # shown in the browser prompt
+AUTH_REALM=cat a log                         # shown in the browser prompt
 ```
 
 The 401 carries `WWW-Authenticate`, so the browser shows its own credentials prompt and repeats them on every request; `curl -u user:password …` works the same way. Credentials are compared with `crypto.timingSafeEqual` over SHA-256 digests — constant-time and length-independent — and both halves are always compared, so timing cannot reveal that the username alone was right. The 401 body never says which half was wrong. Setting only one of the two vars is a startup error rather than a silently open app.
@@ -74,8 +84,8 @@ Requests presenting a key are decided on that key alone: a bad key is a flat 401
 Running in Docker, the CLI has to reach the DB inside the volume:
 
 ```bash
-docker compose exec log-catalog node dist/cli/apikey.js create ci
-docker compose exec log-catalog node dist/cli/apikey.js list
+docker compose exec catalog node dist/cli/apikey.js create ci
+docker compose exec catalog node dist/cli/apikey.js list
 ```
 
 `GET /api/livez` is the one endpoint outside the gate. It answers `{"ok":true}` and nothing else, because container and Kubernetes probes need a status code they can trust: a `httpGet` probe treats anything outside 200–399 as a failure, so probing an authenticated endpoint would restart a perfectly healthy pod. `/api/health` stays behind auth precisely because it names the SigNoz hosts.
@@ -89,7 +99,7 @@ A published image is available on GitHub Container Registry:
 ```bash
 docker run -d --init -p 3199:3199 --env-file .env \
   -v catalog-data:/app/data \
-  ghcr.io/instanceofgio/signoz-log-catalog:latest
+  ghcr.io/instanceofgio/catalog:latest
 ```
 
 Or build and run locally with Compose (needs a `.env`, see above):
@@ -107,13 +117,13 @@ The image is a multi-stage build on `node:22-bookworm-slim` (Debian, not Alpine:
 `deploy/k8s/` holds a `kustomize` bundle: ConfigMap + Secret template, headless Service, StatefulSet, Ingress.
 
 ```bash
-kubectl create secret generic log-catalog-secrets \
+kubectl create secret generic catalog-secrets \
   --from-literal=SIGNOZ_PROD_API_KEY=… \
   --from-literal=SIGNOZ_STAGING_API_KEY=… \
   --from-literal=AUTH_USER=gio \
   --from-literal=AUTH_PASSWORD="$(openssl rand -base64 24)"
 kubectl apply -k deploy/k8s
-kubectl exec sts/log-catalog -- node dist/cli/apikey.js create ci   # mint an API key
+kubectl exec sts/catalog -- node dist/cli/apikey.js create ci   # mint an API key
 ```
 
 The environment list lives in the ConfigMap and the keys in the Secret, one variable each — which is the whole reason the environment config is prefixed variables rather than a JSON blob.
@@ -135,19 +145,24 @@ npm test          # clustering, SigNoz client, auth, insights + SQL integration
 npm run typecheck # tsc --noEmit (checks source + tests)
 npm run lint      # ESLint (flat config + typescript-eslint)
 npm run format    # Prettier --write  (format:check to verify only)
+npm run web:lint  # ESLint inside frontend/ (React-aware config)
 ```
 
-They cover the clustering core (masking, fingerprint, similarity, fuzzy-merge, the `Clusterer`) and the SigNoz client's pure functions (`buildExpression`, `toMs`, `normalizeRow`, `extractServiceNames`, ns-timestamp conversion), plus `fetchLogs`/`fetchServices` with dependency-injected HTTP — so nothing hits the network. The auth layer is covered too: header parsing for both schemes, constant-time comparison, key generation and digests, the 401 challenge, revoked keys, and the half-configured-credentials guard. `test/insights.test.ts` covers digest shaping and trend classification as pure functions, and `test/catalog-queries.test.ts` runs the aggregate SQL against a real temporary SQLite file (seeded with two services over two days) — a `GROUP BY` with correlated subqueries is exactly the kind of thing that returns a plausible wrong number. [GitHub Actions](.github/workflows/ci.yml) runs typecheck, lint, format check, tests and build on Node 20 and 22 for every push and PR.
+The UI has no unit tests yet: `frontend/` is checked by typecheck, lint and build. Prettier at the repo root formats `frontend/src` too, so both projects share one code style.
+
+They cover the clustering core (masking, fingerprint, similarity, fuzzy-merge, the `Clusterer`) and the SigNoz client's pure functions (`buildExpression`, `toMs`, `normalizeRow`, `extractServiceNames`, ns-timestamp conversion), plus `fetchLogs`/`fetchServices` with dependency-injected HTTP — so nothing hits the network. The auth layer is covered too: header parsing for both schemes, constant-time comparison, key generation and digests, the 401 challenge, revoked keys, and the half-configured-credentials guard. `test/insights.test.ts` covers digest shaping and trend classification as pure functions, and `test/catalog-queries.test.ts` runs the aggregate SQL against a real temporary SQLite file (seeded with two services over two days) — a `GROUP BY` with correlated subqueries is exactly the kind of thing that returns a plausible wrong number. [GitHub Actions](.github/workflows/ci.yml) runs typecheck, lint, format check, tests and build on Node 20 and 22 for every push and PR, plus a separate `frontend` job that typechecks, lints and builds the UI.
 
 The API key is created in SigNoz: on recent versions under **Settings → Service Accounts → (create account) → Keys tab**; on older versions under **Settings → API Keys**. It is sent in the `SIGNOZ-API-KEY` header.
 
 ### Which service(s) to catalog
 
-Nothing is hard-coded and there are no env defaults for the query scope — you pick it in the UI on every fetch. The **Service** dropdown lists the services SigNoz knows about (see [Discovering services](#discovering-services)) plus _All services_, so you don't have to know their names by heart. The **Exclude severities** field is a comma-separated list you can type freely; the checkboxes above it (`FATAL ERROR WARN INFO DEBUG TRACE`) are a shortcut that fills it, and `''` excludes logs with no severity.
+Nothing is hard-coded and there are no env defaults for the query scope — you pick it in the UI on every fetch. The **Service** dropdown lists the services SigNoz knows about (see [Discovering services](#discovering-services)) plus _All services_, so you don't have to know their names by heart. The severity chips (`trace debug info warn error fatal`) pick what is **excluded** from the fetch: an excluded level is never even requested from the source.
 
 ## Usage
 
-Everything is driven from the web UI (`npm start`): pick the interval (preset or from/to), the **service** (a dropdown populated from SigNoz, or _All services_) and the severities to exclude, then "Fetch from SigNoz". The table shows clusters sorted by occurrences; click a row to see full sample logs (body + attributes) and optionally delete the cluster. The _Service_ dropdown drives both what you fetch and how the local view is filtered (choose _All services_ for everything); a severity dropdown and a search box further filter the local catalog. Search and time filters work on the local DB, so you can re-inspect already-downloaded periods without hitting SigNoz.
+Everything is driven from the web UI (`npm start`): pick the interval (preset or from/to), the **service** (a dropdown populated from SigNoz, or _All services_) and the severities to exclude, then **Raccogli**. The catalog below shows the patterns sorted by occurrences; click one to see full sample logs (body + attributes), copy the latest event as JSON, or delete the pattern. The _Service_ dropdown drives both what you fetch and how the local view is filtered (choose _All services_ for everything); a severity dropdown and a search box further filter the local catalog. Search and time filters work on the local DB, so you can re-inspect already-downloaded periods without hitting SigNoz.
+
+The same patterns can be read three ways — **righe** (collapsible rows, the on-call default), **card** (triage and summary) and **tabella** (ranking by occurrences) — and the whole UI has a light theme and a compact density. See [Frontend](#frontend).
 
 Each cluster row and each sample log exposes a **`trace ↗` deep-link** that opens the corresponding trace in SigNoz (see [Trace deep-links](#trace-deep-links)).
 
@@ -273,6 +288,36 @@ The split across modules follows the same line: SQL in `src/lib/db.ts` (`digest`
 
 The client (`src/lib/signoz.ts`) uses `POST /api/v5/query_range` with `requestType: "raw"` and an expression filter — the current documented SigNoz format. With `SIGNOZ_API_VERSION=auto` (default), if the v5 endpoint does not exist (older self-hosted installs) it automatically falls back to `/api/v4/query_range` with the `builderQueries` format. Pagination uses `offset`/`limit` ordered by `timestamp, id` desc, up to `MAX_LOGS_PER_FETCH`.
 
+## Frontend
+
+`frontend/` is a React + Vite app built on the **cat a log design system**, kept as a separate npm project with its own lockfile, ESLint config and CI job — a UI failure is reported as a UI failure, not as a backend one.
+
+**Design tokens are the contract.** `src/styles/tokens.css` is copied verbatim from the design system: cold neutrals for the frame, colour reserved for the six severity levels and a single accent, three radii (3px chips, 5px controls, 8px cards), a 4px spacing grid, and `--row-py` / `--row-fs` as the two metrics density changes. Components read those variables and never hardcode a colour or a radius, so light theme and compact density come for free. Theme and density are `data-theme` / `data-density` attributes on `<html>`, set before first paint by an inline script so a light-theme user never sees a dark flash.
+
+Two typefaces, one rule: **IBM Plex Sans** for the UI, **IBM Plex Mono** for anything that came out of a machine — messages, service names, ids, and every number. Counts are always mono with `tabular-nums`, so digits line up in a column. Icons are Lucide at `strokeWidth={1.5}`, one family, never an emoji; a status marker is a filled shape coloured by severity, not an icon.
+
+The three treatments of an aggregated group are three components over one props shape (`patterns/group.ts`): `GroupRows` (variant A — collapsible rows, vertical scanning, expansion in place), `GroupCards` (variant B — triage, the count as the figure) and `GroupTable` (variant C — ranking and comparison). Expanding any of them mounts the same `GroupDetail`, which loads that pattern's sample logs on demand rather than with the list.
+
+**API types come from the backend.** `src/lib/types.ts` imports `ClusterInRangeRow`, `Digest`, `Trends` and friends straight from `../../../src/types` as type-only imports: nothing from the server reaches the bundle, but renaming a field in `src/types.ts` breaks the UI build, which is the point. All HTTP lives in `src/lib/api.ts`; components get typed data or an `ApiError` and never see a `Response`.
+
+UI copy is Italian (the design system is written in Italian) and lives entirely in `src/lib/copy.ts`; numbers and dates go through `src/lib/format.ts`, which pins one locale (`it-IT`) — so the thousands separator the design system asks for is one constant, and translating the app means writing a second copy object. Code, comments and API field names stay English.
+
+One deliberate gap: the design system's **volume timeline** is not implemented as a timeline. The API exposes per-severity totals for a window, not per-time-bucket counts, so the summary shows a per-severity volume breakdown instead. Drawing a curve would mean inventing the buckets. A real timeline needs a histogram endpoint on the backend.
+
+```
+frontend/index.html            Vite entry; sets theme/density before first paint
+frontend/vite.config.ts        dev server on :5199, proxies /api to :3199
+frontend/src/main.tsx          React root
+frontend/src/App.tsx           layout + which empty/error state applies
+frontend/src/styles/tokens.css design-system tokens (verbatim) — the contract
+frontend/src/styles/global.css frame rules, fonts, focus ring, keyframes
+frontend/src/lib/              api client, API types, copy, formatters, severity, presets
+frontend/src/hooks/            useCatalog (all state), useAppearance, useDebounced
+frontend/src/components/       primitives: Button Chip Field Panel Severity Template …
+frontend/src/patterns/         TopBar Controls Toolbar Group{Rows,Cards,Table} Summary
+frontend/src/states/           loading / empty / error / warning states
+```
+
 ## Structure
 
 ```
@@ -287,7 +332,8 @@ src/lib/clustering.ts     masking, fingerprint, fuzzy merge
 src/lib/insights.ts       digest/trends shaping + new/spiking/resolved classification
 src/lib/ingest.ts         fetch (active source) → cluster → DB pipeline
 src/lib/db.ts             SQLite (better-sqlite3)
-public/index.html         frontend (vanilla, single file)
+frontend/                 React + Vite UI on the design system (see Frontend)
+public/index.html         fallback UI (vanilla, single file, no build step)
 scripts/gen-sample-logs.ts  sample JSONL generator for the file source (npm run sample)
 test/*.test.ts            unit tests (Node test runner via tsx)
 test/mock-signoz.ts       fake SigNoz for `npm run mock`

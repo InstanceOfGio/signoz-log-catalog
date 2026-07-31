@@ -3,3 +3,4 @@ dist
 data
 public
 package-lock.json
+frontend/dist
